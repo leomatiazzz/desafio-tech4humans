@@ -1,0 +1,178 @@
+=== 1. GET /clientes/:id ===
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ Index Scan using clientes_pkey on clientes  (cost=0.29..2.51 rows=1 width=60) (actual time=0.062..0.063 rows=1 loops=1)
+   Index Cond: (id = 7)
+   Buffers: shared hit=2 read=1
+ Planning:
+   Buffers: shared hit=94
+ Planning Time: 0.310 ms
+ Execution Time: 0.096 ms
+(7 rows)
+
+=== 2. GET /clientes?email= ===
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=466.11..467.36 rows=500 width=60) (actual time=0.898..0.899 rows=1 loops=1)
+   Sort Key: id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=4 read=3
+   ->  Bitmap Heap Scan on clientes  (cost=7.59..443.70 rows=500 width=60) (actual time=0.876..0.877 rows=1 loops=1)
+         Recheck Cond: (lower(email) = 'cliente3@exemplo.com'::text)
+         Heap Blocks: exact=1
+         Buffers: shared hit=1 read=3
+         ->  Bitmap Index Scan on idx_clientes_lower_email  (cost=0.00..7.47 rows=500 width=0) (actual time=0.870..0.871 rows=1 loops=1)
+               Index Cond: (lower(email) = 'cliente3@exemplo.com'::text)
+               Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.221 ms
+ Execution Time: 0.918 ms
+(15 rows)
+
+=== 3. GET /clientes/:id/pedidos ===
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Incremental Sort  (cost=6.01..25.78 rows=15 width=61) (actual time=0.120..0.121 rows=10 loops=1)
+   Sort Key: p.criado_em DESC, p.id DESC, i.id
+   Presorted Key: p.criado_em, p.id
+   Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+   Buffers: shared hit=64
+   ->  Nested Loop Left Join  (cost=1.14..25.38 rows=15 width=61) (actual time=0.032..0.074 rows=10 loops=1)
+         Buffers: shared hit=58
+         ->  Nested Loop Left Join  (cost=0.85..20.80 rows=15 width=34) (actual time=0.022..0.051 rows=10 loops=1)
+               Buffers: shared hit=28
+               ->  Index Scan using idx_pedidos_cliente_id on pedidos p  (cost=0.42..7.11 rows=5 width=18) (actual time=0.011..0.018 rows=5 loops=1)
+                     Index Cond: (cliente_id = 7)
+                     Buffers: shared hit=8
+               ->  Index Scan using idx_itens_pedido_pedido_id on itens_pedido i  (cost=0.43..2.70 rows=4 width=20) (actual time=0.005..0.005 rows=2 loops=5)
+                     Index Cond: (pedido_id = p.id)
+                     Buffers: shared hit=20
+         ->  Index Scan using produtos_pkey on produtos pr  (cost=0.29..0.31 rows=1 width=31) (actual time=0.002..0.002 rows=1 loops=10)
+               Index Cond: (id = i.produto_id)
+               Buffers: shared hit=30
+ Planning:
+   Buffers: shared hit=311
+ Planning Time: 0.891 ms
+ Execution Time: 0.154 ms
+(22 rows)
+
+=== 4a. GET /pedidos?status= (COUNT) ===
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=7725.98..7725.99 rows=1 width=8) (actual time=61.901..61.902 rows=1 loops=1)
+   Buffers: shared hit=1 read=1481
+   ->  Index Only Scan using idx_pedidos_status_criado_em on pedidos  (cost=0.42..6981.52 rows=297783 width=0) (actual time=0.037..46.437 rows=300000 loops=1)
+         Index Cond: (status = 'pago'::text)
+         Heap Fetches: 0
+         Buffers: shared hit=1 read=1481
+ Planning:
+   Buffers: shared hit=12 read=1
+ Planning Time: 0.111 ms
+ Execution Time: 61.918 ms
+(10 rows)
+
+=== 4b. GET /pedidos?status=&pagina=500 (OFFSET 9980) ===
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=965.60..967.53 rows=20 width=299) (actual time=16.003..16.025 rows=20 loops=1)
+   Buffers: shared hit=8593 read=1459
+   ->  Index Scan using idx_pedidos_status_criado_em on pedidos  (cost=0.42..28799.24 rows=297783 width=299) (actual time=0.032..15.668 rows=10000 loops=1)
+         Index Cond: (status = 'pago'::text)
+         Buffers: shared hit=8593 read=1459
+ Planning:
+   Buffers: shared hit=12
+ Planning Time: 0.205 ms
+ Execution Time: 16.042 ms
+(9 rows)
+
+=== 5. GET /produtos/busca?q=cadeira ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=250.44..250.49 rows=20 width=44) (actual time=3.620..3.624 rows=20 loops=1)
+   Buffers: shared hit=10 read=195
+   ->  Sort  (cost=250.44..252.97 rows=1010 width=44) (actual time=3.619..3.621 rows=20 loops=1)
+         Sort Key: nome, id
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=10 read=195
+         ->  Bitmap Heap Scan on produtos  (cost=20.94..223.57 rows=1010 width=44) (actual time=0.314..3.115 rows=1000 loops=1)
+               Recheck Cond: (nome ~~* '%cadeira%'::text)
+               Heap Blocks: exact=190
+               Buffers: shared hit=7 read=195
+               ->  Bitmap Index Scan on idx_produtos_nome_trgm  (cost=0.00..20.69 rows=1010 width=0) (actual time=0.284..0.285 rows=1000 loops=1)
+                     Index Cond: (nome ~~* '%cadeira%'::text)
+                     Buffers: shared hit=5 read=7
+ Planning:
+   Buffers: shared hit=21
+ Planning Time: 0.567 ms
+ Execution Time: 3.691 ms
+(17 rows)
+
+=== 6. GET /relatorios/vendas-por-dia ===
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=7969.09..8109.66 rows=2249 width=48) (actual time=46.360..48.699 rows=7 loops=1)
+   Group Key: (to_char(p.criado_em, 'YYYY-MM-DD'::text))
+   Buffers: shared hit=16319 read=1982
+   ->  Sort  (cost=7969.09..7985.96 rows=6747 width=44) (actual time=45.933..46.624 rows=12945 loops=1)
+         Sort Key: (to_char(p.criado_em, 'YYYY-MM-DD'::text)), p.id
+         Sort Method: quicksort  Memory: 991kB
+         Buffers: shared hit=16319 read=1982
+         ->  Nested Loop  (cost=26.10..7539.98 rows=6747 width=44) (actual time=0.539..32.723 rows=12945 loops=1)
+               Buffers: shared hit=16319 read=1982
+               ->  Bitmap Heap Scan on pedidos p  (cost=25.67..2355.38 rows=2249 width=12) (actual time=0.406..4.209 rows=4313 loops=1)
+                     Recheck Cond: (((criado_em)::date >= '2024-01-01'::date) AND ((criado_em)::date <= '2024-01-07'::date) AND (status <> 'cancelado'::text))
+                     Heap Blocks: exact=989
+                     Buffers: shared hit=778 read=217
+                     ->  Bitmap Index Scan on idx_pedidos_criado_em_data  (cost=0.00..25.11 rows=2249 width=0) (actual time=0.293..0.294 rows=4313 loops=1)
+                           Index Cond: (((criado_em)::date >= '2024-01-01'::date) AND ((criado_em)::date <= '2024-01-07'::date))
+                           Buffers: shared read=6
+               ->  Index Scan using idx_itens_pedido_pedido_id on itens_pedido i  (cost=0.43..2.26 rows=4 width=12) (actual time=0.004..0.005 rows=3 loops=4313)
+                     Index Cond: (pedido_id = p.id)
+                     Buffers: shared hit=15541 read=1765
+ Planning:
+   Buffers: shared hit=28 read=2
+ Planning Time: 1.092 ms
+ Execution Time: 48.896 ms
+(23 rows)
+
+=== 7. GET /relatorios/top-produtos ===
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=64141.19..64141.22 rows=10 width=56) (actual time=1524.872..1524.878 rows=10 loops=1)
+   Buffers: shared hit=2592 read=9842
+   ->  Sort  (cost=64141.19..64191.19 rows=20000 width=56) (actual time=1524.871..1524.875 rows=10 loops=1)
+         Sort Key: (sum((i.quantidade * i.preco_unitario_centavos))) DESC, pr.id
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=2592 read=9842
+         ->  HashAggregate  (cost=63509.00..63709.00 rows=20000 width=56) (actual time=1516.537..1521.071 rows=19206 loops=1)
+               Group Key: pr.id
+               Batches: 1  Memory Usage: 3857kB
+               Buffers: shared hit=2589 read=9842
+               ->  Hash Join  (cost=17982.08..50017.01 rows=1349199 width=48) (actual time=182.359..1184.184 rows=1350000 loops=1)
+                     Hash Cond: (i.produto_id = pr.id)
+                     Buffers: shared hit=2589 read=9842
+                     ->  Hash Join  (cost=17342.08..45834.62 rows=1349199 width=12) (actual time=176.503..762.463 rows=1350000 loops=1)
+                           Hash Cond: (i.pedido_id = p.id)
+                           Buffers: shared hit=2399 read=9842
+                           ->  Seq Scan on itens_pedido i  (cost=0.00..24555.00 rows=1500000 width=16) (actual time=0.012..146.914 rows=1500000 loops=1)
+                                 Buffers: shared hit=918 read=8637
+                           ->  Hash  (cost=11720.42..11720.42 rows=449733 width=4) (actual time=174.310..174.312 rows=450000 loops=1)
+                                 Buckets: 524288  Batches: 1  Memory Usage: 19917kB
+                                 Buffers: shared hit=1481 read=1205
+                                 ->  Index Only Scan using idx_pedidos_status_criado_em on pedidos p  (cost=0.42..11720.42 rows=449733 width=4) (actual time=7.701..79.219 rows=450000 loops=1)
+                                       Filter: (status <> 'cancelado'::text)
+                                       Rows Removed by Filter: 50000
+                                       Heap Fetches: 0
+                                       Buffers: shared hit=1481 read=1205
+                     ->  Hash  (cost=390.00..390.00 rows=20000 width=40) (actual time=5.839..5.839 rows=20000 loops=1)
+                           Buckets: 32768  Batches: 1  Memory Usage: 1696kB
+                           Buffers: shared hit=190
+                           ->  Seq Scan on produtos pr  (cost=0.00..390.00 rows=20000 width=40) (actual time=0.006..1.948 rows=20000 loops=1)
+                                 Buffers: shared hit=190
+ Planning:
+   Buffers: shared hit=42
+ Planning Time: 0.438 ms
+ Execution Time: 1525.852 ms
+(35 rows)
+

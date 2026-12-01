@@ -1,0 +1,28 @@
+    tabela    |  dados  | indices |  total  
+--------------+---------+---------+---------
+ pedidos      | 163 MB  | 54 MB   | 217 MB
+ itens_pedido | 75 MB   | 63 MB   | 138 MB
+ clientes     | 9248 kB | 7000 kB | 16 MB
+ produtos     | 1520 kB | 1600 kB | 3160 kB
+(4 rows)
+
+    tabela    |            indice            | vezes_usado | tamanho  
+--------------+------------------------------+-------------+----------
+ itens_pedido | itens_pedido_pkey            |           0 | 32 MB
+ clientes     | idx_clientes_lower_email     |           9 | 4792 kB
+ pedidos      | idx_pedidos_criado_em_data   |           9 | 3176 kB
+ pedidos      | idx_pedidos_cliente_id       |          10 | 19 MB
+ produtos     | idx_produtos_nome_trgm       |          11 | 1144 kB
+ pedidos      | idx_pedidos_status_criado_em |          29 | 21 MB
+ itens_pedido | idx_itens_pedido_produto_id  |          34 | 10224 kB
+ itens_pedido | idx_itens_pedido_pedido_id   |       30305 | 21 MB
+ clientes     | clientes_pkey                |      500024 | 2208 kB
+ pedidos      | pedidos_pkey                 |     1500072 | 11 MB
+ produtos     | produtos_pkey                |     1500174 | 456 kB
+(11 rows)
+
+ bytes_medios_observacoes | total_observacoes 
+--------------------------+-------------------
+                      274 | 131 MB
+(1 row)
+

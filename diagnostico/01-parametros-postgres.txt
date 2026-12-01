@@ -1,0 +1,10 @@
+              name               | setting | unit | boot_val |       source       
+---------------------------------+---------+------+----------+--------------------
+ effective_cache_size            | 49152   | 8kB  | 524288   | command line
+ max_connections                 | 100     |      | 100      | configuration file
+ max_parallel_workers_per_gather | 0       |      | 2        | command line
+ random_page_cost                | 1.1     |      | 4        | command line
+ shared_buffers                  | 16384   | 8kB  | 16384    | command line
+ work_mem                        | 16384   | kB   | 4096     | command line
+(6 rows)
+
