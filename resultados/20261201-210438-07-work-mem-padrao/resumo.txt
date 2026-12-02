@@ -1,0 +1,17 @@
+Medição: 07-work-mem-padrao
+Carga: 20 usuários virtuais por 60s
+
+Requisições:        1656
+Requisições/s:      20.95
+Tempo de resposta:  mediana 109.1 ms | p95 1204.4 ms | p99 32331.5 ms
+Erros:              0.00%
+
+Por rota:
+rota                  req       mediana       p95           p99           erros   
+cliente               425       95.2 ms       297.9 ms      408.3 ms      0.0%    
+cliente-por-email     242       108.3 ms      295.9 ms      457.7 ms      0.0%    
+pedidos-do-cliente    334       108.2 ms      313.2 ms      473.6 ms      0.0%    
+pedidos-por-status    249       501.6 ms      1380.8 ms     1809.8 ms     0.0%    
+busca-produtos        250       30.3 ms       189.4 ms      279.7 ms      0.0%    
+vendas-por-dia        127       1005.6 ms     1605.1 ms     2059.2 ms     0.0%    
+top-produtos          29        33213.0 ms    44425.8 ms    45194.6 ms    0.0%    
