@@ -1,0 +1,12 @@
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..0.60 rows=10 width=57) (actual time=0.083..0.120 rows=10 loops=1)
+   Buffers: shared hit=12
+   ->  Index Scan using idx_mv_top_produtos_receita on mv_top_produtos  (cost=0.29..604.08 rows=19206 width=57) (actual time=0.082..0.117 rows=10 loops=1)
+         Buffers: shared hit=12
+ Planning:
+   Buffers: shared hit=72 read=17
+ Planning Time: 1.639 ms
+ Execution Time: 0.334 ms
+(8 rows)
+

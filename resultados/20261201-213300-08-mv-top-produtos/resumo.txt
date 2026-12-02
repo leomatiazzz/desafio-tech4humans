@@ -1,0 +1,17 @@
+Medição: 08-mv-top-produtos
+Carga: 20 usuários virtuais por 60s
+
+Requisições:        5342
+Requisições/s:      88.38
+Tempo de resposta:  mediana 85.2 ms | p95 1085.9 ms | p99 1687.7 ms
+Erros:              0.00%
+
+Por rota:
+rota                  req       mediana       p95           p99           erros   
+cliente               1374      15.4 ms       109.5 ms      202.4 ms      0.0%    
+cliente-por-email     788       75.1 ms       191.4 ms      265.2 ms      0.0%    
+pedidos-do-cliente    1118      92.4 ms       208.5 ms      302.2 ms      0.0%    
+pedidos-por-status    768       589.3 ms      1474.8 ms     2200.3 ms     0.0%    
+busca-produtos        786       70.3 ms       180.6 ms      283.5 ms      0.0%    
+vendas-por-dia        414       912.2 ms      1782.5 ms     2786.4 ms     0.0%    
+top-produtos          94        13.6 ms       176.0 ms      203.0 ms      0.0%    
