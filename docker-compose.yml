@@ -6,10 +6,6 @@ services:
     command:
       - "postgres"
       - "-c"
-      - "shared_buffers=128MB"
-      - "-c"
-      - "work_mem=16MB"
-      - "-c"
       - "effective_cache_size=384MB"
       - "-c"
       - "random_page_cost=1.1"
