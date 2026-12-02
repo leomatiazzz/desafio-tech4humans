@@ -6,14 +6,15 @@ A aplicação é a API de uma loja fictícia, em Node.js (Express) com PostgreSQ
 
 ## Resumo dos resultados alcançados
 
-Através de 5 experimentos empíricos incrementais (Pool de Conexões, Índices B-Tree/GIN, Eliminação de N+1, Agregação Nativa SQL e Tuning de Concorrência do PostgreSQL), a aplicação obteve:
+Por meio de 8 experimentos empíricos medidos (3 execuções cada no `scripts/medir.sh`), apoiados por saídas reais de `EXPLAIN (ANALYZE, BUFFERS)` em [`diagnostico/`](diagnostico/) e mantendo exatamente os limites originais de hardware (1 CPU / 512 MB no banco e 0,5 CPU / 256 MB na API):
 
-- **Vazão (Throughput):** Saltou de **2,86 req/s** para **22,93 req/s** (**+701,7%** — multiplicação por 8x na capacidade de atendimento).
-- **Latência no 95º percentil (p95):** Despencou de **21.403 ms (21,4s)** para **1.483 ms (1,48s)** (**-93,1%** de redução no tempo de resposta).
-- **Latência mediana:** Reduzida de **1.358 ms** para **98 ms** (**-92,8%** mais rápida).
-- **Custo operacional:** Uso de memória RAM da API reduzido em **55%** (de 56 MB para 25 MB) e CPU da API reduzida para **4,5%**, sem necessidade de provisionamento de novos servidores de nuvem.
+- **Vazão (throughput):** saltou de **2,86 req/s** para **95,59 req/s** (**+3.242%** — **33,4x** mais requisições por segundo).
+- **Latência p95:** caiu de **21.403,2 ms (21,4 s)** para **1.084,3 ms (1,08 s)** (**-94,9%**).
+- **Latência p99:** caiu de **25.032,3 ms (25,0 s)** para **1.520,4 ms (1,52 s)** (**-93,9%**).
+- **Latência mediana:** caiu de **1.358,7 ms** para **78,3 ms** (**-94,2%**).
+- **Custo operacional:** nenhum recurso adicional alocado; memória da API reduzida de ~54 MiB (pico no Exp 02) para ~27 MiB, mantendo todas as 42 checagens de contrato.
 
-O relatório completo, diagnóstico e referências encontram-se em [artigo/artigo.md](artigo/artigo.md), o registro de medições em [experimentos.md](experimentos.md) e as propostas de arquitetura futura em [proximos-testes.md](proximos-testes.md).
+Veja a análise completa (incluindo regressões, experimentos sem ganho de vazão e trade-offs) em [`artigo/artigo.md`](artigo/artigo.md), a tabela de medições em [`experimentos.md`](experimentos.md) e as fichas futuras em [`proximos-testes.md`](proximos-testes.md).
 
 ## Prazo e entrega
 
