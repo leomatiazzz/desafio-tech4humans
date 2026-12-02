@@ -1,0 +1,39 @@
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=82305.19..82305.22 rows=10 width=56) (actual time=2040.345..2040.351 rows=10 loops=1)
+   Buffers: shared hit=4702 read=7735, temp read=5935 written=5935
+   ->  Sort  (cost=82305.19..82355.19 rows=20000 width=56) (actual time=2040.343..2040.348 rows=10 loops=1)
+         Sort Key: (sum((i.quantidade * i.preco_unitario_centavos))) DESC, pr.id
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=4702 read=7735, temp read=5935 written=5935
+         ->  HashAggregate  (cost=81673.00..81873.00 rows=20000 width=56) (actual time=2032.942..2036.691 rows=19206 loops=1)
+               Group Key: pr.id
+               Batches: 1  Memory Usage: 3089kB
+               Buffers: shared hit=4696 read=7735, temp read=5935 written=5935
+               ->  Hash Join  (cost=19739.08..68181.01 rows=1349199 width=48) (actual time=161.240..1613.285 rows=1350000 loops=1)
+                     Hash Cond: (i.produto_id = pr.id)
+                     Buffers: shared hit=4696 read=7735, temp read=5935 written=5935
+                     ->  Hash Join  (cost=19099.08..63998.62 rows=1349199 width=12) (actual time=154.009..1041.673 rows=1350000 loops=1)
+                           Hash Cond: (i.pedido_id = p.id)
+                           Buffers: shared hit=4506 read=7735, temp read=5935 written=5935
+                           ->  Seq Scan on itens_pedido i  (cost=0.00..24555.00 rows=1500000 width=16) (actual time=0.033..208.877 rows=1500000 loops=1)
+                                 Buffers: shared hit=1820 read=7735
+                           ->  Hash  (cost=11720.42..11720.42 rows=449733 width=4) (actual time=152.592..152.593 rows=450000 loops=1)
+                                 Buckets: 262144  Batches: 4  Memory Usage: 5995kB
+                                 Buffers: shared hit=2686, temp written=988
+                                 ->  Index Only Scan using idx_pedidos_status_criado_em on pedidos p  (cost=0.42..11720.42 rows=449733 width=4) (actual time=5.699..78.210 rows=450000 loops=1)
+                                       Filter: (status <> 'cancelado'::text)
+                                       Rows Removed by Filter: 50000
+                                       Heap Fetches: 0
+                                       Buffers: shared hit=2686
+                     ->  Hash  (cost=390.00..390.00 rows=20000 width=40) (actual time=7.070..7.070 rows=20000 loops=1)
+                           Buckets: 32768  Batches: 1  Memory Usage: 1696kB
+                           Buffers: shared hit=190
+                           ->  Seq Scan on produtos pr  (cost=0.00..390.00 rows=20000 width=40) (actual time=0.021..2.485 rows=20000 loops=1)
+                                 Buffers: shared hit=190
+ Planning:
+   Buffers: shared hit=300 read=41
+ Planning Time: 8.905 ms
+ Execution Time: 2041.600 ms
+(35 rows)
+
